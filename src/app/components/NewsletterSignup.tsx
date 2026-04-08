@@ -4,14 +4,36 @@ import { useState } from "react";
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
-    setStatus("success");
-    setEmail("");
-    setTimeout(() => setStatus("idle"), 3000);
+
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setErrorMsg(data.error || "Failed to subscribe");
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+      setEmail("");
+      setTimeout(() => setStatus("idle"), 3000);
+    } catch {
+      setErrorMsg("Something went wrong");
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 3000);
+    }
   }
 
   return (
@@ -27,13 +49,17 @@ export default function NewsletterSignup() {
         />
         <button
           type="submit"
-          className="shrink-0 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold rounded-lg hover:shadow-lg hover:shadow-cyan-500/25 transition-shadow"
+          disabled={status === "loading"}
+          className="shrink-0 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold rounded-lg hover:shadow-lg hover:shadow-cyan-500/25 transition-shadow disabled:opacity-50"
         >
-          Subscribe
+          {status === "loading" ? "..." : "Subscribe"}
         </button>
       </div>
       {status === "success" && (
         <p className="mt-2 text-xs text-green-400">Subscribed successfully!</p>
+      )}
+      {status === "error" && (
+        <p className="mt-2 text-xs text-red-400">{errorMsg}</p>
       )}
     </form>
   );

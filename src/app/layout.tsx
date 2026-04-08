@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   description:
     "Instant download AI automation templates. N8n workflows, video automation, lead generation and more. Up to 50% off on all products.",
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 };
 

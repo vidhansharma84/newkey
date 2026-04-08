@@ -1,9 +1,10 @@
 import Link from "next/link";
-import CurrencySelector from "./components/CurrencySelector";
-import SearchModal from "./components/SearchModal";
-import MobileMenu from "./components/MobileMenu";
-import AnnouncementBar from "./components/AnnouncementBar";
-import FAQ from "./components/FAQ";
+import SearchModal from "@/app/components/SearchModal";
+import MobileMenu from "@/app/components/MobileMenu";
+import AnnouncementBar from "@/app/components/AnnouncementBar";
+import FAQ from "@/app/components/FAQ";
+import HeroSearchTrigger from "@/app/components/HeroSearchTrigger";
+import { prisma } from "@/app/lib/prisma";
 
 /* ─── Decorative Shape Components ─── */
 const ShapeTriangle = ({ className = "" }: { className?: string }) => (
@@ -111,7 +112,7 @@ const DownloadIcon = () => (
   </svg>
 );
 
-/* ─── Data ─── */
+/* ─── Static Data (navigation/UI config) ─── */
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Automations", href: "/shop" },
@@ -120,83 +121,6 @@ const navLinks = [
   { label: "Email Automation", href: "/email-automation" },
   { label: "SEO Tools", href: "/seo-tools" },
   { label: "Contact", href: "/contact" },
-];
-
-type Product = {
-  title: string;
-  salePrice: string;
-  regularPrice: string;
-  status: "sale" | "sold_out";
-  gradient: string;
-  category?: string;
-};
-
-const gradients = [
-  "from-cyan-500 to-blue-600",
-  "from-orange-400 to-rose-500",
-  "from-violet-500 to-purple-600",
-  "from-emerald-400 to-teal-600",
-  "from-pink-400 to-rose-500",
-  "from-blue-500 to-indigo-600",
-  "from-amber-400 to-orange-500",
-  "from-teal-400 to-cyan-600",
-];
-
-const mostDemandedProducts: Product[] = [
-  { title: "100% Automated Trending Video & Multi-Platform Posting System (n8n)", salePrice: "$98.00", regularPrice: "$187.00", status: "sale", gradient: gradients[0], category: "n8n" },
-  { title: "AI Blog-to-Social Media Automation Engine (Make.com)", salePrice: "$67.00", regularPrice: "$183.00", status: "sale", gradient: gradients[1], category: "Make.com" },
-  { title: "AI Clone Video Generator – Create Talking Head Videos with Your Script in Minutes", salePrice: "$55.00", regularPrice: "$93.99", status: "sale", gradient: gradients[2], category: "Video" },
-  { title: "AI Email Automator – Fully Automated Website Scraper + Research Engine + Personalized Email Generator (Make.com)", salePrice: "$53.00", regularPrice: "$103.00", status: "sale", gradient: gradients[3], category: "Make.com" },
-  { title: "AI Email Responder Agent (Make.com Automation)", salePrice: "$59.00", regularPrice: "$127.00", status: "sale", gradient: gradients[4], category: "Make.com" },
-  { title: "AI Image-to-Video Social Media Automation System (n8n)", salePrice: "$93.00", regularPrice: "$130.00", status: "sold_out", gradient: gradients[5], category: "n8n" },
-  { title: "AI Instagram Image Agent – Unlimited Auto-Generated IG Posts (n8n)", salePrice: "$50.00", regularPrice: "$156.00", status: "sold_out", gradient: gradients[6], category: "n8n" },
-  { title: "AI Music Generator Agent (Make.com)", salePrice: "$72.00", regularPrice: "$128.00", status: "sale", gradient: gradients[7], category: "Make.com" },
-  { title: "AI Parasite SEO System (Medium.com Edition)", salePrice: "$23.19", regularPrice: "$70.99", status: "sale", gradient: gradients[0], category: "SEO" },
-  { title: "AI Social Media Management System (n8n)", salePrice: "$23.19", regularPrice: "$97.99", status: "sold_out", gradient: gradients[1], category: "n8n" },
-  { title: "AI Social Media Publishing System (Instagram, Youtube)", salePrice: "$57.19", regularPrice: "$110.99", status: "sale", gradient: gradients[2], category: "Social" },
-  { title: "AI Text-to-Video Generation Automation System (MAKE.COM)", salePrice: "$63.00", regularPrice: "$127.00", status: "sold_out", gradient: gradients[3], category: "Make.com" },
-  { title: "AI Travel Plan Generator (Flight, Resort & Activity Planner)", salePrice: "$23.19", regularPrice: "$67.99", status: "sale", gradient: gradients[4], category: "n8n" },
-  { title: "AI UGC Ads Factory – Fully Automated UGC Video Generator (n8n)", salePrice: "$63.00", regularPrice: "$193.00", status: "sold_out", gradient: gradients[5], category: "n8n" },
-  { title: "AI Viral Video Machine – 100% Automated Trending Video (Make.com)", salePrice: "$87.00", regularPrice: "$193.00", status: "sold_out", gradient: gradients[6], category: "Make.com" },
-  { title: "AI YouTube Comment Intelligence System (Make.com)", salePrice: "$46.00", regularPrice: "$125.00", status: "sale", gradient: gradients[7], category: "Make.com" },
-];
-
-const videoAutomationProducts: Product[] = [
-  { title: "Faceless Video Automation System — AI Stories, AI Voices, AI Images & Auto-Posting (Hailuo AI Engine) N8n", salePrice: "$79.00", regularPrice: "$195.00", status: "sold_out", gradient: gradients[2] },
-  { title: "AI YouTube Comment Intelligence System (Make.com)", salePrice: "$46.00", regularPrice: "$125.00", status: "sale", gradient: gradients[7] },
-  { title: "AI Viral Video Machine – 100% Automated Trending Video (Make.com)", salePrice: "$87.00", regularPrice: "$193.00", status: "sold_out", gradient: gradients[6] },
-  { title: "AI UGC Ads Factory – Fully Automated UGC Video Generator (n8n)", salePrice: "$63.00", regularPrice: "$193.00", status: "sold_out", gradient: gradients[5] },
-  { title: "AI Text-to-Video Generation Automation System (MAKE.COM)", salePrice: "$63.00", regularPrice: "$127.00", status: "sold_out", gradient: gradients[3] },
-  { title: "AI Image-to-Video Social Media Automation System (n8n)", salePrice: "$93.00", regularPrice: "$130.00", status: "sold_out", gradient: gradients[0] },
-];
-
-const blogAutomationProducts: Product[] = [
-  { title: "Blog-to-Social Media Auto-Publisher Automation (N8n)", salePrice: "$83.00", regularPrice: "$177.00", status: "sale", gradient: gradients[1] },
-  { title: "Auto Blogger Bot – AI-Powered Blog Automation Tool", salePrice: "$27.19", regularPrice: "$91.99", status: "sale", gradient: gradients[4] },
-  { title: "AI-Powered WordPress Content Automation System (n8n)", salePrice: "$87.00", regularPrice: "$123.00", status: "sold_out", gradient: gradients[3] },
-  { title: "AI-Powered SEO Seed Keyword Generator (n8n Workflow)", salePrice: "$38.00", regularPrice: "$107.00", status: "sold_out", gradient: gradients[5] },
-  { title: "AI-Powered SEO Keyword Research & SERP Intelligence Automation (n8n)", salePrice: "$63.00", regularPrice: "$85.00", status: "sold_out", gradient: gradients[6] },
-  { title: "AI Parasite SEO System (Medium.com Edition)", salePrice: "$23.19", regularPrice: "$70.99", status: "sale", gradient: gradients[0] },
-];
-
-const emailAutomationProducts: Product[] = [
-  { title: "AI Email Automator – Fully Automated Website Scraper + Research Engine + Personalized Email Generator (Make.com)", salePrice: "$53.00", regularPrice: "$103.00", status: "sale", gradient: gradients[3] },
-  { title: "AI Email Responder Agent (Make.com Automation)", salePrice: "$59.00", regularPrice: "$127.00", status: "sale", gradient: gradients[4] },
-];
-
-const productSections = [
-  { label: "Video Automation", href: "/video-automation", products: videoAutomationProducts },
-  { label: "Blog Automation", href: "/blog-automation", products: blogAutomationProducts },
-  { label: "Email Automation", href: "/email-automation", products: emailAutomationProducts },
-];
-
-const categories = [
-  { label: "Most Demanded", href: "/shop", icon: "M13 2 3 14h9l-1 8 10-12h-9l1-8z", count: "16 products", colorBg: "bg-cyan-50", colorText: "text-cyan-600", colorBorder: "hover:border-cyan-300", colorIconBg: "bg-gradient-to-br from-cyan-500 to-blue-600", colorShadow: "shadow-cyan-500/20" },
-  { label: "Video Automation", href: "/video-automation", icon: "M23 7l-7 5 7 5V7zM16 4H3a2 2 0 00-2 2v12a2 2 0 002 2h13a2 2 0 002-2V6a2 2 0 00-2-2z", count: "6 products", colorBg: "bg-orange-50", colorText: "text-orange-600", colorBorder: "hover:border-orange-300", colorIconBg: "bg-gradient-to-br from-orange-400 to-rose-500", colorShadow: "shadow-orange-500/20" },
-  { label: "Blog Automation", href: "/blog-automation", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8", count: "6 products", colorBg: "bg-pink-50", colorText: "text-pink-600", colorBorder: "hover:border-pink-300", colorIconBg: "bg-gradient-to-br from-pink-400 to-rose-500", colorShadow: "shadow-pink-500/20" },
-  { label: "Email Automation", href: "/email-automation", icon: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6", count: "2 products", colorBg: "bg-green-50", colorText: "text-green-600", colorBorder: "hover:border-green-300", colorIconBg: "bg-gradient-to-br from-emerald-400 to-green-600", colorShadow: "shadow-green-500/20" },
-  { label: "SEO Automation", href: "/seo-tools", icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z", count: "Coming soon", colorBg: "bg-blue-50", colorText: "text-blue-600", colorBorder: "hover:border-blue-300", colorIconBg: "bg-gradient-to-br from-blue-500 to-indigo-600", colorShadow: "shadow-blue-500/20" },
-  { label: "Social Media", href: "/social-media", icon: "M18 8A3 3 0 1018 2a3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98", count: "Coming soon", colorBg: "bg-purple-50", colorText: "text-purple-600", colorBorder: "hover:border-purple-300", colorIconBg: "bg-gradient-to-br from-purple-500 to-violet-600", colorShadow: "shadow-purple-500/20" },
 ];
 
 const categoryPillColors: Record<string, string> = {
@@ -238,15 +162,6 @@ const transformFeatures = [
   },
 ];
 
-const testimonials = [
-  { name: "Sarah Chen", role: "Content Creator", initials: "SC", rating: 5, quote: "Cut my video posting time from 3 hours to 15 minutes. This is a game-changer for solo creators.", avatarBg: "from-cyan-500 to-blue-600" },
-  { name: "Marcus Webb", role: "Marketing Manager, TechFlow", initials: "MW", rating: 5, quote: "ROI in the first week. Our lead gen is now completely automated and brings in 50+ qualified leads daily.", avatarBg: "from-orange-400 to-rose-500" },
-  { name: "Priya Sharma", role: "Agency Owner", initials: "PS", rating: 5, quote: "We use these templates for all our clients. Saved us thousands in development costs.", avatarBg: "from-pink-500 to-rose-600" },
-  { name: "James Liu", role: "Startup Founder", initials: "JL", rating: 5, quote: "As a non-technical founder, these automations let me compete with teams 10x my size.", avatarBg: "from-blue-500 to-indigo-600" },
-  { name: "Elena Rodriguez", role: "Freelance Marketer", initials: "ER", rating: 5, quote: "The content repurposing engine alone pays for itself every single month.", avatarBg: "from-purple-500 to-violet-600" },
-  { name: "David Kim", role: "E-commerce Owner", initials: "DK", rating: 5, quote: "Setup was incredibly easy. Had my first automation running in under 10 minutes.", avatarBg: "from-emerald-400 to-green-600" },
-];
-
 const footerLinks = {
   products: [
     { label: "All Automations", href: "/shop" },
@@ -270,42 +185,49 @@ const footerLinks = {
   ],
 };
 
+/* ─── DB Product type ─── */
+type DBProduct = {
+  id: string;
+  title: string;
+  slug: string;
+  salePrice: { toString(): string } | number;
+  regularPrice: { toString(): string } | number;
+  status: "SALE" | "SOLD_OUT";
+  gradient: string;
+  platform: string | null;
+  rating: { toString(): string } | number;
+  downloadCount: number;
+  imageUrl: string | null;
+  category?: { name: string } | null;
+};
+
 /* ─── Product Card Component ─── */
-function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
-  const isSoldOut = product.status === "sold_out";
-  const discountPercent = Math.round(
-    (1 - parseFloat(product.salePrice.replace("$", "")) / parseFloat(product.regularPrice.replace("$", ""))) * 100
-  );
-  const downloads = Math.floor(parseFloat(product.salePrice.replace("$", "")) * 1.7 + 47);
-  const pillColor = product.category ? (categoryPillColors[product.category] || "bg-gray-50 text-gray-600") : "";
+function ProductCard({ product, index = 0 }: { product: DBProduct; index?: number }) {
+  const isSoldOut = product.status === "SOLD_OUT";
+  const sale = Number(product.salePrice);
+  const regular = Number(product.regularPrice);
+  const discountPercent = Math.round((1 - sale / regular) * 100);
+  const downloads = product.downloadCount || Math.floor(sale * 1.7 + 47);
+  const pillLabel = product.platform || product.category?.name || "";
+  const pillColor = pillLabel ? (categoryPillColors[pillLabel] || "bg-gray-50 text-gray-600") : "";
 
   return (
     <div className={`group relative bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-gray-200 hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-500 hover:-translate-y-2 animate-scale-in stagger-${(index % 8) + 1}`}>
       {/* Image Area */}
-      <Link href="/shop" className="block relative aspect-[4/3] overflow-hidden">
-        <div className={`absolute inset-0 bg-gradient-to-br ${product.gradient}`}>
-          {/* Shimmer */}
-          <div className="absolute inset-0 animate-shimmer" />
-
-          {/* Decorative mesh */}
-          <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "20px 20px" }} />
-
-          {/* Floating elements */}
-          <div className="absolute top-4 right-4 w-20 h-20 border border-white/20 rounded-full group-hover:scale-125 transition-transform duration-700" />
-          <div className="absolute top-8 right-8 w-10 h-10 border border-white/15 rounded-full group-hover:scale-150 transition-transform duration-700 delay-100" />
-          <div className="absolute bottom-6 left-5 w-14 h-14 border border-white/10 rounded-2xl rotate-12 group-hover:rotate-45 transition-transform duration-700" />
-          <div className="absolute top-1/2 left-1/4 w-2 h-2 bg-white/30 rounded-full animate-ping-slow" />
-
-          {/* Center icon */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 group-hover:scale-110 group-hover:bg-white/25 transition-all duration-500 shadow-lg shadow-black/10">
-              <ZapIcon size={24} />
+      <Link href={`/shop/${product.slug}`} className="block relative aspect-[4/3] overflow-hidden">
+        {product.imageUrl ? (
+          <img src={product.imageUrl} alt={product.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        ) : (
+          <div className={`absolute inset-0 bg-gradient-to-br ${product.gradient}`}>
+            <div className="absolute inset-0 animate-shimmer" />
+            <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "20px 20px" }} />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20">
+                <ZapIcon size={24} />
+              </div>
             </div>
           </div>
-
-          {/* Bottom fade */}
-          <div className="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
-        </div>
+        )}
 
         {/* Status Badge */}
         <span
@@ -336,14 +258,14 @@ function ProductCard({ product, index = 0 }: { product: Product; index?: number 
       {/* Info Section */}
       <div className="p-4 space-y-2.5">
         {/* Category Pill */}
-        {product.category && (
+        {pillLabel && (
           <span className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${pillColor}`}>
-            {product.category}
+            {pillLabel}
           </span>
         )}
 
         {/* Title */}
-        <Link href="/shop">
+        <Link href={`/shop/${product.slug}`}>
           <h3 className="text-[13px] font-semibold text-gray-900 leading-snug line-clamp-2 group-hover:text-cyan-600 transition-colors duration-300 min-h-[2.25rem]">
             {product.title}
           </h3>
@@ -355,10 +277,10 @@ function ProductCard({ product, index = 0 }: { product: Product; index?: number 
             <span className="text-[7px] font-bold text-white">N</span>
           </div>
           <span className="text-[11px] text-gray-400">Newkey.ai</span>
-          {product.category && (
+          {pillLabel && (
             <>
-              <span className="text-gray-200">·</span>
-              <span className="text-[10px] text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">{product.category}</span>
+              <span className="text-gray-200">&middot;</span>
+              <span className="text-[10px] text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">{pillLabel}</span>
             </>
           )}
         </div>
@@ -370,8 +292,8 @@ function ProductCard({ product, index = 0 }: { product: Product; index?: number 
               <StarIcon key={i} filled />
             ))}
           </div>
-          <span className="text-[11px] font-semibold text-gray-700">4.8</span>
-          <span className="text-gray-200">·</span>
+          <span className="text-[11px] font-semibold text-gray-700">{Number(product.rating).toFixed(1)}</span>
+          <span className="text-gray-200">&middot;</span>
           <div className="flex items-center gap-0.5 text-[11px] text-gray-400">
             <DownloadIcon />
             {downloads}
@@ -380,13 +302,13 @@ function ProductCard({ product, index = 0 }: { product: Product; index?: number 
 
         {/* Price Row */}
         <div className="flex items-baseline gap-2 pt-0.5">
-          <span className="text-base font-bold text-gray-900">{product.salePrice}</span>
-          <span className="text-xs text-gray-400 line-through">{product.regularPrice}</span>
+          <span className="text-base font-bold text-gray-900">${sale.toFixed(2)}</span>
+          <span className="text-xs text-gray-400 line-through">${regular.toFixed(2)}</span>
         </div>
 
         {/* Add to Cart */}
         <Link
-          href="/shop"
+          href={`/shop/${product.slug}`}
           className={`group/btn relative flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 overflow-hidden ${
             isSoldOut
               ? "bg-gray-100 text-gray-400 cursor-not-allowed"
@@ -404,11 +326,28 @@ function ProductCard({ product, index = 0 }: { product: Product; index?: number 
 }
 
 /* ─── Main Page ─── */
-export default function Home() {
+export default async function Home() {
+  const [featuredProducts, categories, videoProducts, blogProducts, emailProducts, testimonials, faqs, announcement] = await Promise.all([
+    prisma.product.findMany({ where: { isActive: true, isFeatured: true }, include: { category: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isActive: true } } } } } }),
+    prisma.product.findMany({ where: { isActive: true, category: { slug: "video-automation" } }, include: { category: true }, orderBy: { sortOrder: "asc" }, take: 6 }),
+    prisma.product.findMany({ where: { isActive: true, category: { slug: "blog-automation" } }, include: { category: true }, orderBy: { sortOrder: "asc" }, take: 6 }),
+    prisma.product.findMany({ where: { isActive: true, category: { slug: "email-automation" } }, include: { category: true }, orderBy: { sortOrder: "asc" }, take: 6 }),
+    prisma.testimonial.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.fAQ.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.announcement.findFirst({ where: { isActive: true }, orderBy: { createdAt: "desc" } }),
+  ]);
+
+  const productSections = [
+    { label: "Video Automation", href: "/video-automation", products: videoProducts },
+    { label: "Blog Automation", href: "/blog-automation", products: blogProducts },
+    { label: "Email Automation", href: "/email-automation", products: emailProducts },
+  ];
+
   return (
     <div className="min-h-screen font-[family-name:var(--font-inter)]">
       {/* ── Announcement Bar ── */}
-      <AnnouncementBar />
+      <AnnouncementBar data={announcement} />
 
       {/* ── Navigation ── */}
       <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-gray-100">
@@ -440,16 +379,13 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-            <div className="hidden sm:block">
-              <CurrencySelector />
-            </div>
             <SearchModal />
-            <button className="hidden sm:flex text-gray-400 hover:text-gray-900 transition-colors">
+            <Link href="/account" className="hidden sm:flex text-gray-400 hover:text-gray-900 transition-colors">
               <UserIcon />
-            </button>
-            <button className="text-gray-400 hover:text-gray-900 transition-colors">
+            </Link>
+            <Link href="/cart" className="text-gray-400 hover:text-gray-900 transition-colors">
               <CartIcon />
-            </button>
+            </Link>
             <MobileMenu />
           </div>
         </div>
@@ -497,16 +433,7 @@ export default function Home() {
 
               {/* Hero Search Bar */}
               <div className="animate-fade-up delay-200">
-                <Link
-                  href="/shop"
-                  className="flex items-center gap-3 w-full max-w-md mx-auto lg:mx-0 px-5 py-3.5 bg-white rounded-xl border border-gray-200 text-gray-400 text-sm hover:border-cyan-300 hover:shadow-md transition-all duration-300"
-                >
-                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Search for automations...
-                  <span className="ml-auto text-xs bg-gray-100 px-2 py-0.5 rounded text-gray-500 hidden sm:inline">⌘K</span>
-                </Link>
+                <HeroSearchTrigger />
               </div>
 
               {/* Trust points */}
@@ -642,21 +569,21 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {categories.map((cat, i) => (
               <Link
-                key={cat.label}
-                href={cat.href}
-                className={`group relative flex flex-col items-center gap-3 p-6 rounded-2xl border border-gray-100 bg-white ${cat.colorBorder} hover:shadow-lg transition-all duration-500 hover:-translate-y-1 animate-scale-in stagger-${i + 1}`}
+                key={cat.id}
+                href={`/category/${cat.slug}`}
+                className={`group relative flex flex-col items-center gap-3 p-6 rounded-2xl border border-gray-100 bg-white ${cat.colorBorder || "hover:border-cyan-300"} hover:shadow-lg transition-all duration-500 hover:-translate-y-1 animate-scale-in stagger-${i + 1}`}
               >
                 <div className="relative">
-                  <div className={`absolute inset-0 ${cat.colorBg} rounded-xl blur-xl scale-0 group-hover:scale-150 transition-transform duration-500`} />
-                  <div className={`relative w-12 h-12 rounded-xl ${cat.colorIconBg} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-md ${cat.colorShadow}`}>
+                  <div className={`absolute inset-0 ${cat.colorBg || "bg-cyan-50"} rounded-xl blur-xl scale-0 group-hover:scale-150 transition-transform duration-500`} />
+                  <div className={`relative w-12 h-12 rounded-xl ${cat.colorIconBg || "bg-gradient-to-br from-cyan-500 to-blue-600"} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-md ${cat.colorShadow || "shadow-cyan-500/20"}`}>
                     <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={1.8}>
-                      <path d={cat.icon} strokeLinecap="round" strokeLinejoin="round" />
+                      <path d={cat.icon || "M13 2 3 14h9l-1 8 10-12h-9l1-8z"} strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </div>
                 </div>
                 <div className="text-center">
-                  <p className={`text-sm font-semibold text-gray-900 group-hover:${cat.colorText.replace("bg-", "")} transition-colors duration-300`}>{cat.label}</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{cat.count}</p>
+                  <p className={`text-sm font-semibold text-gray-900 group-hover:${(cat.colorText || "text-cyan-600").replace("bg-", "")} transition-colors duration-300`}>{cat.name}</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">{cat._count.products} product{cat._count.products !== 1 ? "s" : ""}</p>
                 </div>
               </Link>
             ))}
@@ -689,8 +616,8 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
-            {mostDemandedProducts.map((product, i) => (
-              <ProductCard key={product.title} product={product} index={i} />
+            {featuredProducts.map((product, i) => (
+              <ProductCard key={product.id} product={product} index={i} />
             ))}
           </div>
         </div>
@@ -758,7 +685,7 @@ export default function Home() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
               {section.products.map((product, i) => (
-                <ProductCard key={product.title} product={product} index={i} />
+                <ProductCard key={product.id} product={product} index={i} />
               ))}
             </div>
           </div>
@@ -867,7 +794,7 @@ export default function Home() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {testimonials.map((t, i) => (
               <div
-                key={t.name}
+                key={t.id}
                 className={`group relative bg-white rounded-2xl p-6 border border-gray-100 hover:border-gray-200 hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-500 hover:-translate-y-1 animate-scale-in stagger-${i + 1}`}
               >
                 <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
@@ -915,7 +842,7 @@ export default function Home() {
               Everything you need to know about our automation templates.
             </p>
           </div>
-          <FAQ />
+          <FAQ items={faqs} />
         </div>
       </section>
 

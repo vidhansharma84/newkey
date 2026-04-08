@@ -2,34 +2,43 @@
 
 import { useState, useEffect } from "react";
 
-const STORAGE_KEY = "newkey-announcement-dismissed";
+type AnnouncementData = {
+  id: string;
+  text: string;
+  linkText: string | null;
+  linkUrl: string | null;
+};
 
-export default function AnnouncementBar() {
+export default function AnnouncementBar({ data }: { data?: AnnouncementData | null }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const dismissed = localStorage.getItem(STORAGE_KEY);
+    if (!data) return;
+    const dismissed = localStorage.getItem(`newkey-announcement-${data.id}`);
     if (!dismissed) setVisible(true);
-  }, []);
+  }, [data]);
 
   function dismiss() {
+    if (data) localStorage.setItem(`newkey-announcement-${data.id}`, "1");
     setVisible(false);
-    localStorage.setItem(STORAGE_KEY, "1");
   }
 
-  if (!visible) return null;
+  if (!visible || !data) return null;
 
   return (
     <div className="relative bg-gradient-to-r from-cyan-600 via-blue-600 to-cyan-600 text-white text-center py-2.5 px-4 overflow-hidden">
-      {/* Animated shine */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-slide-left" style={{ animationDuration: "8s" }} />
       <div className="relative flex items-center justify-center gap-2 text-[13px] font-medium tracking-wide">
-        <span className="hidden sm:inline text-white/90">Premium AI Automation Workflows for Creators, Agencies & Businesses</span>
-        <span className="sm:hidden text-white/90">Premium AI Automation Workflows</span>
-        <span className="text-white/40">|</span>
-        <a href="/shop" className="text-white font-semibold hover:text-cyan-100 transition-colors underline underline-offset-2">
-          Browse Best Sellers &rarr;
-        </a>
+        <span className="hidden sm:inline text-white/90">{data.text}</span>
+        <span className="sm:hidden text-white/90">{data.text.length > 40 ? data.text.slice(0, 40) + "..." : data.text}</span>
+        {data.linkText && data.linkUrl && (
+          <>
+            <span className="text-white/40">|</span>
+            <a href={data.linkUrl} className="text-white font-semibold hover:text-cyan-100 transition-colors underline underline-offset-2">
+              {data.linkText}
+            </a>
+          </>
+        )}
       </div>
       <button
         onClick={dismiss}
