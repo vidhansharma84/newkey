@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ssh -o StrictHostKeyChecking=no -p 20005 root@37.187.140.45 \"echo connected\")",
+      "Bash(pip install:*)",
+      "Bash(apt list:*)",
+      "Bash(pacman -Q sshpass)",
+      "Bash(choco list:*)",
+      "Bash(where sshpass:*)",
+      "Bash(choco install:*)",
+      "Bash(winget install:*)",
+      "Bash(export PATH=\"$PATH:/c/Users/Vidhan/AppData/Local/Microsoft/WinGet/Links\")",
+      "Bash(sshpass -p 'WoPLGFtNingY52G3' ssh -o StrictHostKeyChecking=no -p 20005 root@37.187.140.45 \"echo 'CONNECTED'; hostname; pwd; ls /\")"
+    ]
+  }
+}
